@@ -36,7 +36,7 @@ wget -qO- https://github.com/SmileLulz/smytm/releases/latest/download/smytm-linu
 wget -qO- https://github.com/SmileLulz/smytm/releases/latest/download/smytm-darwin-amd64 | sudo install -m755 - $HOME/.local/bin/smytm
 
 # Android example (Termux) (arm64)
-wget -qO- https://github.com/SmileLulz/smytm/releases/latest/download/smytm-android-arm64 | install -m755 - $HOME/.local/bin/smytm
+wget -qO- https://github.com/SmileLulz/smytm/releases/latest/download/smytm-android-arm64 | install -m755 /dev/stdin "$HOME/.local/bin/smytm"
 ```
 
 Windows example (powershell) (amd64):
