@@ -8,24 +8,31 @@
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU General Public License for more details.
 //
 // You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 package main
 
 import (
 	"os"
 
-	"github.com/SmileLulz/smytm/src/cmd"
+	"github.com/SmileLulz/smytm/internal/cmd"
 )
 
-var version = "dev"
+var (
+	version   = "dev"
+	commit    = "unknown"
+	buildDate = "unknown"
+)
 
 func main() {
 	cmd.Version = version
+	cmd.Commit = commit
+	cmd.BuildDate = buildDate
+
 	if err := cmd.Execute(); err != nil {
 		os.Exit(1)
 	}

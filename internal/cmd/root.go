@@ -5,11 +5,15 @@ import (
 	"os"
 	"strings"
 
-	"github.com/SmileLulz/smytm/src/config"
+	"github.com/SmileLulz/smytm/internal/config"
 	"github.com/spf13/cobra"
 )
 
-var Version = "dev"
+var (
+	Version   = "dev"
+	Commit    = "unknown"
+	BuildDate = "unknown"
+)
 
 var rootCmd = &cobra.Command{
 	Use:   "smytm",
@@ -28,23 +32,32 @@ Run 'smytm <command> --help' for details on a specific command.`,
 }
 
 func init() {
+	rootCmd.SetHelpCommand(&cobra.Command{
+		Use:    "__internal_help_disabled",
+		Hidden: true,
+	})
+
 	rootCmd.AddCommand(
 		newSearchCmd(),
 		newDownloadCmd(),
 		newPlayCmd(),
-		newVersionCmd(),
 	)
 }
 
 func Execute() error {
+	rootCmd.Version = versionString()
+	rootCmd.SetVersionTemplate("{{.Version}}\n")
+
 	args := os.Args[1:]
 	args = normalizeLeadingHyphenID(args)
+
 	rootCmd.SetArgs(args)
 
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		return err
 	}
+
 	return nil
 }
 
@@ -62,7 +75,7 @@ func normalizeLeadingHyphenID(args []string) []string {
 			isTargetCmd = true
 			break
 		}
-		if arg == "search" || arg == "s" || arg == "version" {
+		if arg == "search" || arg == "s" {
 			break
 		}
 	}

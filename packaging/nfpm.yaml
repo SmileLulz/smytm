@@ -2,7 +2,9 @@ name: smytm
 arch: ${ARCH}
 platform: linux
 version: ${VERSION}
-maintainer: SmileLulz <SmileLulz@users.noreply.github.com>
+release: "1"
+
+maintainer: SmileLulz <129508491+SmileLulz@users.noreply.github.com>
 description: CLI for searching and downloading music from YouTube Music
 homepage: https://github.com/SmileLulz/smytm
 license: GPL-3.0-only
@@ -15,10 +17,17 @@ contents:
     dst: /usr/bin/smytm
     file_info:
       mode: 0755
+
+  - src: ./packaging/man/smytm.1
+    dst: /usr/share/man/man1/smytm.1
+    file_info:
+      mode: 0644
+
   - src: ./LICENSE
     dst: /usr/share/licenses/smytm/LICENSE
     file_info:
       mode: 0644
+
   - src: ./README.md
     dst: /usr/share/doc/smytm/README.md
     file_info:

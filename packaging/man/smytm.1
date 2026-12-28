@@ -1,0 +1,500 @@
+.TH SMYTM 1 "December 2026" "smytm 3.0.5" "User Commands"
+
+.SH NAME
+smytm \- search, stream, and download music from YouTube Music
+
+.SH SYNOPSIS
+.nf
+.B smytm
+.RI [ global-options ]
+.I command
+.RI [ command-options ]
+
+.B smytm search
+.RI [ options ]
+.I query...
+
+.B smytm download
+.RI [ options ]
+.I video-id | URL | query...
+
+.B smytm download playlist
+.RI [ options ]
+.I playlist-id | URL
+
+.B smytm play
+.RI [ options ]
+.I video-id | URL | query...
+
+.B smytm --help
+
+.B smytm --version
+.fi
+
+.SH DESCRIPTION
+.B smytm
+is a command-line utility for searching YouTube Music,
+downloading audio, streaming tracks, and downloading playlists.
+
+It embeds metadata and album artwork into downloaded audio files,
+and can fetch synchronized lyrics as LRC sidecar files.
+
+.PP
+Input can be a YouTube video ID, a YouTube URL, or a search query,
+depending on the selected command.
+
+.SH GLOBAL OPTIONS
+.TP
+.BR -h ", " --help
+Display help information for smytm or the selected command.
+
+.TP
+.BR -v ", " --version
+Display application version, Git commit, build date,
+Go runtime version, and target operating system and architecture.
+
+.PP
+The \fB-v\fR shorthand is command-scoped:
+at the root level it means \fB--version\fR,
+while under the \fBplay\fR command it means \fB--volume\fR.
+
+.SH COMMANDS
+
+.SS search
+.B smytm search
+.RI [ options ]
+.I query...
+
+Search YouTube Music and display matching tracks with thumbnail
+previews, titles, artists, video IDs, and durations.
+
+.PP
+Alias: \fBs\fR.
+
+.TP
+.BR -c ", " --count " " NUMBER
+Number of results to display. Default: 3.
+
+.TP
+.BR --tsize " " NUMBER
+Thumbnail size in terminal cells. A value of 0 uses the configured
+thumbnail size.
+
+.SS download
+.B smytm download
+.RI [ options ]
+.I video-id | URL | query...
+
+Download a single track.
+
+.PP
+The input can be a video ID, URL, or search query.
+When a search query is provided, multiple arguments are joined
+into a single query.
+
+.PP
+Alias: \fBd\fR.
+
+.TP
+.BR -f ", " --format " " FORMAT
+Audio output format.
+
+Supported formats:
+\fBopus\fR, \fBm4a\fR, \fBmp3\fR, \fBflac\fR, \fBogg\fR, and \fBwav\fR.
+
+Default: opus, unless changed in the configuration file.
+
+.TP
+.BR -p ", " --path " " DIRECTORY
+Output directory for downloaded audio.
+
+Default: the configured output directory, initially \fI~/Music\fR.
+
+.TP
+.B --lyrics
+Fetch lyrics and save them as an LRC sidecar file when available.
+
+YouTube Music synchronized lyrics are preferred. LRCLIB is used
+as a fallback when necessary.
+
+.TP
+.B --replaygain
+Apply ReplayGain 2.0 tagging using \fBrsgain\fR.
+
+If rsgain is unavailable, ReplayGain processing is skipped.
+
+.TP
+.BR -s ", " --skip
+Skip the download when the target file already exists.
+
+.TP
+.B --cookies-browser BROWSER
+Extract cookies from the specified browser.
+
+Supported values include chrome, firefox, edge, brave, chromium,
+opera, vivaldi, safari, and auto.
+
+Overrides the configuration file.
+
+.TP
+.B --cookies-profile PATH
+Use a specific browser cookie store or profile path.
+
+Overrides the configuration file.
+
+.SS download playlist
+.B smytm download playlist
+.RI [ options ]
+.I playlist-id | URL
+
+Download the tracks contained in a YouTube or YouTube Music playlist.
+
+.PP
+Alias: \fBpl\fR (under download).
+
+.PP
+Supports the same format, output directory, lyrics, ReplayGain,
+skip, and browser-cookie options as the single-track download command.
+
+.PP
+Currently, up to the first 100 playlist tracks are retrieved.
+
+.SS play
+.B smytm play
+.RI [ options ]
+.I video-id | URL | query...
+
+Stream audio directly without downloading it to disk.
+
+.PP
+Playback uses \fBffplay\fR.
+
+.PP
+Alias: \fBp\fR.
+
+.TP
+.BR -v ", " --volume " " LEVEL
+Playback volume, from 0 to 100.
+
+Default: 50.
+
+.TP
+.B --cookies-browser BROWSER
+Extract cookies from the specified browser.
+
+Overrides the configuration file.
+
+.TP
+.B --cookies-profile PATH
+Use a specific browser cookie store or profile path.
+
+Overrides the configuration file.
+
+.SH AUDIO FORMATS
+.TP
+.B opus
+Default output format. YouTube commonly provides Opus audio.
+
+.TP
+.B m4a
+AAC audio in an M4A container. Native streams are preferred
+when available.
+
+.TP
+.B mp3
+MP3 audio. Requires ffmpeg for transcoding.
+
+.TP
+.B flac
+FLAC audio. Requires ffmpeg for transcoding.
+
+.TP
+.B ogg
+Ogg Vorbis audio. Requires ffmpeg for transcoding.
+
+.TP
+.B wav
+WAV audio. Requires ffmpeg for transcoding.
+
+.PP
+When conversion is required, smytm invokes ffmpeg.
+Native formats can be downloaded or remuxed without re-encoding
+when the requested output is compatible with the available stream.
+
+.SH CONFIGURATION
+smytm automatically creates its configuration file when it
+initializes configuration and the file does not already exist.
+
+.PP
+The configuration file uses YAML format.
+
+.SS Configuration location
+On Linux, macOS, and Termux:
+
+.RS
+.nf
+$XDG_CONFIG_HOME/smytm/config.yaml
+.fi
+.RE
+
+.PP
+When XDG_CONFIG_HOME is not set:
+
+.RS
+.nf
+~/.config/smytm/config.yaml
+.fi
+.RE
+
+.PP
+On Windows:
+
+.RS
+.nf
+%APPDATA%\\smytm\\config.yaml
+.fi
+.RE
+
+.SS Configuration options
+.TP
+.B output_dir
+Default directory for downloaded audio.
+
+Default: \fI~/Music\fR.
+
+Supports absolute paths and paths beginning with \fB~\fR.
+
+.TP
+.B format
+Default audio output format.
+
+Default: \fBopus\fR.
+
+.TP
+.B artist_in_filename
+Append the artist name to downloaded filenames.
+
+Default: \fBtrue\fR.
+
+.TP
+.B replaygain_always
+Always apply ReplayGain tagging when downloading.
+
+Requires rsgain.
+
+Default: \fBfalse\fR.
+
+.TP
+.B lyrics_always
+Always fetch and save lyrics when available.
+
+Default: \fBfalse\fR.
+
+.TP
+.B skip_always
+Skip downloads when the target file already exists.
+
+Default: \fBfalse\fR.
+
+.TP
+.B thumbnail_size
+Thumbnail size in terminal cells when searching.
+
+Default: \fB16\fR.
+
+.TP
+.B cookies_browser
+Default browser for cookie extraction.
+
+An empty value disables browser cookie extraction.
+
+.TP
+.B cookies_profile
+Optional path to a browser cookie store or profile directory.
+
+An empty value uses the browser's default profile location.
+
+.PP
+The configuration is loaded from the YAML file. Invalid YAML
+or an invalid thumbnail_size causes a configuration error.
+
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Overrides the default configuration directory on Linux,
+macOS, and Termux.
+
+.TP
+.B HOME
+Used to determine the default configuration location and
+default Music output directory.
+
+.TP
+.B APPDATA
+Used to determine the configuration directory on Windows.
+
+.SH DEPENDENCIES
+.TP
+.B ffmpeg
+Required when audio conversion or transcoding is necessary.
+
+.TP
+.B ffplay
+Required for the play command.
+
+.TP
+.B rsgain
+Optional. Required for ReplayGain 2.0 tagging.
+
+.PP
+Search, metadata tagging, album artwork, and lyrics retrieval
+are implemented without external binaries.
+
+.PP
+Downloading may require ffmpeg when conversion or transcoding
+to the requested audio format is necessary.
+
+.PP
+An active internet connection is required for YouTube Music
+and YouTube operations.
+
+.SH EXAMPLES
+
+Search for music:
+
+.RS
+.nf
+smytm search "lofi hip hop" --count 5
+.fi
+.RE
+
+.PP
+Display help:
+
+.RS
+.nf
+smytm --help
+smytm download --help
+.fi
+.RE
+
+.PP
+Display version information:
+
+.RS
+.nf
+smytm --version
+.fi
+.RE
+
+.PP
+Download a track by video ID:
+
+.RS
+.nf
+smytm download lYBUbBu4W08
+.fi
+.RE
+
+.PP
+Download a track by URL:
+
+.RS
+.nf
+smytm download https://youtu.be/lYBUbBu4W08
+.fi
+.RE
+
+.PP
+Download using a search query:
+
+.RS
+.nf
+smytm download never gonna give you up rick astley
+.fi
+.RE
+
+.PP
+Download a playlist:
+
+.RS
+.nf
+smytm download playlist PLSSHGgSg1ajc
+.fi
+.RE
+
+.PP
+Download with lyrics and ReplayGain:
+
+.RS
+.nf
+smytm download lYBUbBu4W08 --lyrics --replaygain
+.fi
+.RE
+
+.PP
+Download as MP3:
+
+.RS
+.nf
+smytm download lYBUbBu4W08 --format mp3
+.fi
+.RE
+
+.PP
+Choose an output directory:
+
+.RS
+.nf
+smytm download lYBUbBu4W08 --path ~/Music/Downloads
+.fi
+.RE
+
+.PP
+Stream a track at 80 percent volume:
+
+.RS
+.nf
+smytm play lYBUbBu4W08 --volume 80
+.fi
+.RE
+
+.PP
+Stream a track using the volume shorthand:
+
+.RS
+.nf
+smytm play -v 80 lYBUbBu4W08
+.fi
+.RE
+
+.SH EXIT STATUS
+.TP
+.B 0
+The command completed successfully.
+
+.TP
+.B 1
+An error occurred during command execution.
+
+.SH FILES
+.TP
+.I ~/.config/smytm/config.yaml
+Default Linux configuration file.
+
+.TP
+.I /usr/share/man/man1/smytm.1
+Installed manual page on Linux package installations.
+
+.SH AUTHOR
+SmileLulz
+
+.SH COPYRIGHT
+Copyright (C) 2026 SmileLulz.
+
+Licensed under the GNU General Public License version 3.0 only.
+
+.SH SEE ALSO
+.UR https://github.com/SmileLulz/smytm
+smytm source repository
+.UE

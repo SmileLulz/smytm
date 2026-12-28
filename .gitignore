@@ -1,43 +1,48 @@
-# Custom
-dist/
+# Binaries
 /smytm
-/smytm.*
-
-# Go (unchanged from gitlulz-local)
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+/smytm.exe
 *.test
+
+# Build output
+/build/
+/dist/
+/man/
 *.out
-coverage.*
-*.coverprofile
-profile.cov
-go.work
-go.work.sum
-.env
+coverage.out
+coverage.html
 
-# Linux
-*~
-.fuse_hidden*
-.directory
-.Trash-*
-.nfs*
-nohup.out
+# Go
+/vendor/
 
-# ArchLinuxPackages
-*.tar
-*.tar.*
-*.jar
-*.msi
+# Arch package artifacts
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/arch/*.pkg.tar*
+/packaging/arch/*.sig
+
+# Linux packages and archives
 *.deb
+*.rpm
+*.tar.gz
 *.zip
-*.tgz
-*.log
-*.log.*
-*.sig
+*.zst
 
-pkg/
-src/
-!/src/
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

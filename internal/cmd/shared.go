@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/SmileLulz/smytm/src/dl"
-	"github.com/SmileLulz/smytm/src/ytm"
+	"github.com/SmileLulz/smytm/internal/dl"
+	"github.com/SmileLulz/smytm/internal/ytm"
 )
 
 var (

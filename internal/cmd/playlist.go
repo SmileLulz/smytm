@@ -5,14 +5,14 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/SmileLulz/smytm/src/appdirs"
-	"github.com/SmileLulz/smytm/src/config"
-	"github.com/SmileLulz/smytm/src/cookies"
-	"github.com/SmileLulz/smytm/src/dl"
-	"github.com/SmileLulz/smytm/src/lyrics"
-	"github.com/SmileLulz/smytm/src/replaygain"
-	"github.com/SmileLulz/smytm/src/tag"
-	"github.com/SmileLulz/smytm/src/ytm"
+	"github.com/SmileLulz/smytm/internal/appdirs"
+	"github.com/SmileLulz/smytm/internal/config"
+	"github.com/SmileLulz/smytm/internal/cookies"
+	"github.com/SmileLulz/smytm/internal/dl"
+	"github.com/SmileLulz/smytm/internal/lyrics"
+	"github.com/SmileLulz/smytm/internal/replaygain"
+	"github.com/SmileLulz/smytm/internal/tag"
+	"github.com/SmileLulz/smytm/internal/ytm"
 	"github.com/spf13/cobra"
 )
 

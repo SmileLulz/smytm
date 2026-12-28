@@ -1,13 +1,31 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd "$ROOT"
+
+./scripts/check-tools.sh go
+
+APP_NAME="smytm"
+MAIN_PACKAGE="./cmd/smytm"
 
 VERSION="$(tr -d '[:space:]' < VERSION)"
+COMMIT="$(git rev-parse --short=12 HEAD 2>/dev/null || printf 'unknown')"
+BUILD_DATE="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+
 OUTDIR="${1:-dist}"
-mkdir -p "$OUTDIR"
+
+if [[ -z "$VERSION" ]]; then
+    printf 'Error: VERSION is empty.\n' >&2
+    exit 1
+fi
+
+LD_FLAGS="-s -w -X main.version=$VERSION -X main.commit=$COMMIT -X main.buildDate=$BUILD_DATE"
 
 TARGETS=(
     "linux/amd64"
     "linux/arm64"
+    "linux/arm"
     "linux/riscv64"
     "darwin/amd64"
     "darwin/arm64"
@@ -16,27 +34,54 @@ TARGETS=(
     "android/arm64"
 )
 
-for target in "${TARGETS[@]}"; do
-    os="${target%/*}"
-    arch="${target#*/}"
-    ext=""
-    [[ "$os" == "windows" ]] && ext=".exe"
+mkdir -p "$OUTDIR"
 
-    bin="$OUTDIR/smytm-$VERSION-$os-$arch$ext"
-    echo "Building $os/$arch -> $bin ..."
-    CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" \
-        go build \
+for target in "${TARGETS[@]}"; do
+    OS="${target%/*}"
+    ARCH="${target#*/}"
+
+    OUTPUT="$OUTDIR/$APP_NAME-$OS-$ARCH"
+
+    [[ "$OS" == windows ]] && OUTPUT+=".exe"
+
+    printf 'Building %s/%s -> %s\n' "$OS" "$ARCH" "$OUTPUT"
+
+    ENV_ARGS=(
+        "CGO_ENABLED=0"
+        "GOOS=$OS"
+        "GOARCH=$ARCH"
+    )
+
+    [[ "$ARCH" == arm ]] && ENV_ARGS+=("GOARM=7")
+
+    env "${ENV_ARGS[@]}" go build \
         -trimpath \
-        -ldflags "-s -w -X main.version=$VERSION" \
-        -o "$bin" \
-        ./src
+        -buildvcs=false \
+        -ldflags "$LD_FLAGS" \
+        -o "$OUTPUT" \
+        "$MAIN_PACKAGE"
 done
 
-if compgen -G "$OUTDIR/*" > /dev/null; then
-    if command -v sha256sum >/dev/null 2>&1; then
-        (cd "$OUTDIR" && sha256sum * > checksums.txt)
-    else
-        (cd "$OUTDIR" && shasum -a 256 * > checksums.txt)
+(
+    cd "$OUTDIR"
+
+    rm -f checksums.txt
+    shopt -s nullglob
+
+    files=()
+    for file in *; do
+        [[ -f "$file" ]] && files+=("$file")
+    done
+
+    if ((${#files[@]})); then
+        if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${files[@]}" > checksums.txt
+        elif command -v shasum >/dev/null 2>&1; then
+            shasum -a 256 "${files[@]}" > checksums.txt
+        else
+            printf 'Warning: no SHA-256 utility available.\n' >&2
+        fi
     fi
-fi
-echo "Builds and checksums written to $OUTDIR/"
+)
+
+printf 'Builds and checksums written to %s/\n' "$OUTDIR"

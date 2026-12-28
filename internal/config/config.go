@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/SmileLulz/smytm/src/appdirs"
+	"github.com/SmileLulz/smytm/internal/appdirs"
 	"gopkg.in/yaml.v3"
 )
 

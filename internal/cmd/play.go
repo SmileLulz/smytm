@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/SmileLulz/smytm/src/config"
-	"github.com/SmileLulz/smytm/src/cookies"
-	"github.com/SmileLulz/smytm/src/dl"
+	"github.com/SmileLulz/smytm/internal/config"
+	"github.com/SmileLulz/smytm/internal/cookies"
+	"github.com/SmileLulz/smytm/internal/dl"
 	"github.com/spf13/cobra"
 )
 

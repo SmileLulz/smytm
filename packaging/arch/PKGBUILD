@@ -1,4 +1,4 @@
-# Maintainer: SmileLulz <SmileLulz@users.noreply.github.com>
+# Maintainer: SmileLulz <129508491+SmileLulz@users.noreply.github.com>
 # Local PKGBUILD: builds from the current project working tree.
 
 _pkgbuild_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -22,25 +22,44 @@ sha256sums=()
 
 prepare() {
     local build_root="$srcdir/$pkgname"
-    local item
 
     if [[ ! -f "$_project_root/go.mod" ]]; then
         printf 'Error: go.mod not found in %s\n' "$_project_root" >&2
         return 1
     fi
 
+    if [[ ! -f "$_project_root/packaging/man/smytm.1" ]]; then
+        printf 'Error: man page not found: %s\n' \
+            "$_project_root/packaging/man/smytm.1" >&2
+        return 1
+    fi
+
     rm -rf -- "$build_root"
     mkdir -p "$build_root"
 
-    for item in VERSION go.mod go.sum src README.md LICENSE; do
-        if [[ -e "$_project_root/$item" ]]; then
-            cp -a "$_project_root/$item" "$build_root/"
-        fi
-    done
+    cp -a \
+        "$_project_root/VERSION" \
+        "$_project_root/go.mod" \
+        "$_project_root/cmd" \
+        "$_project_root/internal" \
+        "$_project_root/README.md" \
+        "$_project_root/LICENSE" \
+        "$build_root/"
+
+    [[ -f "$_project_root/go.sum" ]] &&
+        cp -a "$_project_root/go.sum" "$build_root/"
+
+    mkdir -p "$build_root/packaging/man"
+
+    cp -a "$_project_root/packaging/man/smytm.1" \
+        "$build_root/packaging/man/"
 
     cd "$build_root"
+
     export GOTOOLCHAIN=local
+
     [[ -f go.sum ]] || go mod tidy
+
     go mod download
 }
 
@@ -51,12 +70,21 @@ build() {
 
     go build -trimpath -buildvcs=false \
         -ldflags "-s -w -X main.version=$pkgver" \
-        -o smytm ./src
+        -o smytm ./cmd/smytm
 }
 
 package() {
     cd "$srcdir/$pkgname"
-    install -Dm755 smytm "$pkgdir/usr/bin/smytm"
-    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
-    install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+
+    install -Dm755 smytm \
+        "$pkgdir/usr/bin/smytm"
+
+    install -Dm644 LICENSE \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    install -Dm644 README.md \
+        "$pkgdir/usr/share/doc/$pkgname/README.md"
+
+    install -Dm644 packaging/man/smytm.1 \
+        "$pkgdir/usr/share/man/man1/smytm.1"
 }

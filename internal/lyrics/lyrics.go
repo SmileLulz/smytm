@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/SmileLulz/smytm/src/ytm"
+	"github.com/SmileLulz/smytm/internal/ytm"
 )
 
 const (

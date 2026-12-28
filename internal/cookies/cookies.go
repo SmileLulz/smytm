@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/Code-Hex/browsercookie"
-	"github.com/SmileLulz/smytm/src/appdirs"
+	"github.com/SmileLulz/smytm/internal/appdirs"
 )
 
 // NewClient returns an *http.Client with cookies loaded from the specified
