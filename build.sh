@@ -166,6 +166,7 @@ run_arch() {
     makepkg \
         --dir "$ROOT/packaging/arch" \
         --syncdeps \
+        --noconfirm \
         --cleanbuild \
         --clean \
         "$@"
